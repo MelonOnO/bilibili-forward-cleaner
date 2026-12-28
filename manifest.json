@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "default_locale": "zh_CN",
   "name": "__MSG_appName__",
-  "version": "1.5.28",
+  "version": "1.5.29",
   "description": "__MSG_appDescription__",
   "permissions": ["storage", "tabs", "downloads"],
   "background": {

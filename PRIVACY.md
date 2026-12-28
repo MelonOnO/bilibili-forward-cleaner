@@ -29,4 +29,4 @@
 
 ## 4. 联系方式
 
-如有隐私相关问题，请联系：Steam 主页 https://steamcommunity.com/id/MelonOvO/
+如有隐私相关问题，请通过[作者的 GitHub 主页](https://github.com/MelonOnO)联系作者。

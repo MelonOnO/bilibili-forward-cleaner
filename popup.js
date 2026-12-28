@@ -295,13 +295,4 @@
         .join('');
     });
   }
-
-  /* ============ 作者 Steam 链接（点击跳转） ============ */
-  const steamLink = document.getElementById('steamLink');
-  if (steamLink) {
-    steamLink.addEventListener('click', (e) => {
-      e.preventDefault();
-      chrome.tabs.create({ url: 'https://steamcommunity.com/id/MelonOvO/' });
-    });
-  }
 })();

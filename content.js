@@ -20,7 +20,7 @@
 
   const STYLE_ID = 'bfc-style';
   const SOURCE = 'bfc-content';
-  const VERSION = '1.5.28';
+  const VERSION = '1.5.29';
 
   /** 动态卡片选择器（仅作后备，API 捕获为主力） */
   const CARD_SELECTORS = [
