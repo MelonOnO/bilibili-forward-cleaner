@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    :root {
+      --bg: #1e1f23;
+      --card: #26272c;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #e8e8ec;
+      --muted: #8a8b92;
+      --danger: #e8334a;
+      --ok: #2ecc71;
+      --accent: #5ea9ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 330px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      font-size: 13px;
+      padding: 16px;
+    }
+    /* 弹窗页面滚动条美化（细窄半透明，深/浅主题通用） */
+    body { scrollbar-width: thin; scrollbar-color: rgba(128, 128, 128, 0.35) transparent; }
+    body::-webkit-scrollbar { width: 6px; }
+    body::-webkit-scrollbar-track { background: transparent; }
+    body::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, 0.35); border-radius: 3px; }
+    body::-webkit-scrollbar-thumb:hover { background: rgba(128, 128, 128, 0.55); }
+    .header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .header-text { flex: 1; min-width: 0; }
+    .theme-btn { background: none; border: none; font-size: 16px; cursor: pointer; padding: 2px 4px; border-radius: 6px; flex-shrink: 0; line-height: 1; }
+    .theme-btn:hover { background: rgba(255, 255, 255, 0.1); }
+    .user-info { display: flex; align-items: center; gap: 6px; max-width: 150px; flex-shrink: 1; }
+    .user-face { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+    .user-name { font-size: 11px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #ff4d5e, #e8334a);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; box-shadow: 0 4px 12px rgba(232, 51, 74, 0.35);
+    }
+    .title { font-size: 15px; font-weight: 600; }
+
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;
+    }
+    .switch { position: relative; display: inline-block; width: 40px; height: 22px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background: #3a3b41; border-radius: 22px; transition: 0.25s;
+    }
+    .slider::before {
+      content: ""; position: absolute; height: 16px; width: 16px;
+      left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: 0.25s;
+    }
+    .switch input:checked + .slider { background: linear-gradient(135deg, #ff4d5e, #e8334a); }
+    .switch input:checked + .slider::before { transform: translateX(18px); }
+
+    .stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 4px; text-align: center;
+    }
+    .num { font-size: 20px; font-weight: 700; }
+    .num.warn { color: var(--danger); }
+    .num.ok { color: var(--ok); }
+    .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .btn-row { display: flex; gap: 8px; }
+    .btn {
+      flex: 1; padding: 10px 0; border: none; border-radius: 10px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      font-family: inherit; transition: filter 0.15s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #ff4d5e, #e8334a);
+      color: #fff;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08); color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn:hover { filter: brightness(1.1); }
+    .btn:active { transform: scale(0.98); }
+
+    .footer {
+      display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);
+      font-size: 11px; color: var(--muted); text-align: center; line-height: 1.7;
+    }
+    .tip { color: var(--accent); }
+    .author-link { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 12px; text-decoration: none; cursor: pointer; }
+    .author-link:hover { color: var(--accent); }
+    .notice-bar { display: none; align-items: center; justify-content: space-between; gap: 8px; background: rgba(232, 51, 74, 0.12); border: 1px solid rgba(232, 51, 74, 0.35); color: #ffb3bb; border-radius: 8px; padding: 8px 10px; font-size: 12px; margin-bottom: 12px; line-height: 1.5; }
+    .notice-close { background: none; border: none; color: inherit; cursor: pointer; font-size: 15px; line-height: 1; padding: 0 2px; flex-shrink: 0; }
+    body[data-theme="light"] .notice-bar { background: rgba(214, 36, 54, 0.08); border-color: rgba(214, 36, 54, 0.35); color: #c0392b; }
+
+    .diag {
+      margin-top: 12px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px;
+    }
+    .diag-title { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+    .diag-body {
+      font-size: 11px; line-height: 1.7; color: var(--text);
+      white-space: pre-wrap; word-break: break-all; font-family: Consolas, Menlo, monospace;
+    }
+    .diag-body .ok { color: var(--ok); }
+    .diag-body .bad { color: var(--danger); }
+
+    .settings {
+      margin-top: 12px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px;
+    }
+    .settings-title { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+    .setting-hint { font-size: 10px; color: var(--muted); line-height: 1.6; margin-bottom: 10px; }
+    .setting-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .setting-row label { font-size: 12px; color: var(--text); }
+    .setting-row input {
+      width: 72px; background: #1e1f23; border: 1px solid var(--border);
+      border-radius: 6px; color: var(--text); padding: 5px 8px; font-size: 12px;
+      text-align: center; font-family: inherit;
+    }
+    .setting-row input:focus { outline: none; border-color: var(--accent); }
+    .btn-reset {
+      width: 100%; padding: 8px 0; margin-top: 4px;
+      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.06);
+      color: var(--text); border-radius: 8px; font-size: 12px; cursor: pointer;
+      font-family: inherit; transition: filter 0.15s;
+    }
+    .btn-reset:hover { filter: brightness(1.2); }
+
+    .stats-panel {
+      margin-top: 12px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; overflow: hidden;
+    }
+    .stats-panel-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; cursor: pointer; font-size: 12px; color: var(--text);
+      user-select: none;
+    }
+    .stats-panel-head:hover { background: rgba(255, 255, 255, 0.04); }
+    .chev { color: var(--muted); font-size: 10px; }
+    .stats-panel-body {
+      max-height: 220px; overflow-y: auto; padding: 4px 12px 10px;
+      border-top: 1px solid var(--border); font-size: 12px;
+      scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+    }
+    .stats-panel-body::-webkit-scrollbar { width: 6px; }
+    .stats-panel-body::-webkit-scrollbar-track { background: transparent; }
+    .stats-panel-body::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 3px; }
+    .stats-panel-body::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.32); }
+    .up-stat {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 5px 2px; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .up-stat:last-child { border-bottom: none; }
+    .up-stat span { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 8px; }
+    .up-stat b { color: var(--accent); font-weight: 600; flex-shrink: 0; }
+    .stats-empty { font-size: 11px; color: var(--muted); text-align: center; padding: 8px 0; }
+
+    /* ============ 浅色主题 ============ */
+    body[data-theme="light"] {
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --border: rgba(0, 0, 0, 0.1);
+      --text: #232428;
+      --muted: #6b6d76;
+      --danger: #d62436;
+      --ok: #1f9d55;
+      --accent: #2f6fe4;
+    }
+    body[data-theme="light"] .switch .slider { background: #cfd2d8; }
+    body[data-theme="light"] .setting-row input { background: #fff; }
+    body[data-theme="light"] .btn-ghost { background: rgba(0, 0, 0, 0.05); }
+    body[data-theme="light"] .btn-reset { background: rgba(0, 0, 0, 0.05); }
+    body[data-theme="light"] .theme-btn:hover { background: rgba(0, 0, 0, 0.08); }
+    body[data-theme="light"] .stats-panel-head:hover { background: rgba(0, 0, 0, 0.04); }
+    body[data-theme="light"] .up-stat { border-bottom-color: rgba(0, 0, 0, 0.07); }
+    body[data-theme="light"] .stats-panel-body { scrollbar-color: rgba(0, 0, 0, 0.22) transparent; }
+    body[data-theme="light"] .stats-panel-body::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.18); }
+    body[data-theme="light"] .stats-panel-body::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.3); }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">🥵</div>
+    <div class="header-text">
+      <div class="title">B站转发动态清理</div>
+    </div>
+    <button class="theme-btn" id="themeBtn" title="切换深色/浅色模式">🌙</button>
+    <div class="user-info" id="userInfo" title="">
+      <img id="userFace" class="user-face" alt="" style="display:none" />
+      <span id="userName" class="user-name">…</span>
+    </div>
+  </div>
+
+  <div class="notice-bar" id="noticeBar">
+    <span id="noticeText"></span>
+    <button class="notice-close" id="noticeClose" title="关闭">×</button>
+  </div>
+
+  <div class="switch-row">
+    <span>启用扩展（总开关）</span>
+    <label class="switch">
+      <input type="checkbox" id="toggle" checked />
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <div class="switch-row">
+    <span>显示右下角悬浮窗</span>
+    <label class="switch">
+      <input type="checkbox" id="showFab" checked />
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <div class="switch-row">
+    <span>保存存档 txt 文件</span>
+    <label class="switch">
+      <input type="checkbox" id="saveArchive" checked />
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="num" id="statTotal">-</div><div class="lbl">当前动态</div></div>
+    <div class="stat"><div class="num warn" id="statForward">-</div><div class="lbl">转发动态</div></div>
+    <div class="stat"><div class="num ok" id="statDeleted">-</div><div class="lbl">累计删除</div></div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" id="openBtn">打开动态页</button>
+  </div>
+
+  <div class="settings">
+    <div class="settings-title">⚙️ 删除速度</div>
+    <div class="setting-hint">
+      低于 15 条时自动启用快速删除（约 0.1 秒/条，实测不触发限流）；否则按下方默认节奏删除。B站对删除操作设有频率限制，连续删除约 15 条会触发风控（-352 / -509 / -412），触发后自动暂停重试。
+    </div>
+    <div class="setting-row"><label>默认 · 每条间隔（秒）</label><input type="number" id="setInterval" min="0" max="60" step="0.5" /></div>
+    <div class="setting-row"><label>默认 · 每批条数</label><input type="number" id="setBatchSize" min="1" max="100" step="1" /></div>
+    <div class="setting-row"><label>默认 · 批次暂停（秒）</label><input type="number" id="setBatchPause" min="0" max="300" step="1" /></div>
+    <div class="setting-row"><label>默认 · 风控重试暂停（秒）</label><input type="number" id="setRateLimit" min="0" max="300" step="1" /></div>
+    <button class="btn-reset" id="resetBtn">↩ 恢复默认（0.8 秒/条）</button>
+  </div>
+
+  <div class="stats-panel">
+    <div class="stats-panel-head" id="statsPanelHead">
+      <span>📊 转发 UP 主统计</span><span class="chev" id="statsPanelChev">▸</span>
+    </div>
+    <div class="stats-panel-body" id="statsPanelBody" style="display:none"></div>
+  </div>
+
+  <div class="stats-panel">
+    <div class="stats-panel-head" id="delHistoryHead">
+      <span>🗑️ 删除历史</span><span class="chev" id="delHistoryChev">▸</span>
+    </div>
+    <div class="stats-panel-body" id="delHistoryBody" style="display:none"></div>
+  </div>
+
+  <div class="diag">
+    <div class="diag-title">🔧 诊断信息（排查用）</div>
+    <div class="diag-body" id="diagBody">加载中…</div>
+  </div>
+
+  <div class="footer">
+    <a href="https://steamcommunity.com/id/MelonOvO/" target="_blank" class="author-link" id="steamLink" rel="noopener noreferrer" title="Steam · MelonOvO">🥵 MelonOvO</a>
+    <span aria-hidden="true">·</span>
+    <a href="https://github.com/MelonOnO" target="_blank" rel="noopener noreferrer" class="author-link" id="githubLink" title="GitHub · MelonOnO">GitHub @MelonOnO</a>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
